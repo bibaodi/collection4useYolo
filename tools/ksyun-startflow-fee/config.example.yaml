@@ -24,7 +24,16 @@ ksyun:
   timeout: 60
   retries: 3
   max_pages: 1000
-  output_dir: ./output
+  # Omit to use a per-run timestamped directory: ./results.yymmddThhMMss
+  # output_dir: ./results.261120T162035
+
+  # Local SQLite cache for slow-changing data (accounts, IAM users, API keys,
+  # product groups, model pricing). Fresh snapshots are reused across runs so
+  # those endpoints are not queried again until cache_ttl expires.
+  cache_db: ~/.cache/ksyun-starflow/ksyun_starflow.sqlite3
+  cache_enabled: true
+  cache_ttl: 86400        # seconds; --refresh-cache forces a remote re-fetch
+  cache_refresh: false
 
   # Optional: map API keys to managed sub-accounts (托管子账号) when
   # ListAccounts cannot discover them or the key is not returned with an owner.

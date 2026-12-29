@@ -174,6 +174,9 @@ class Handler(BaseHTTPRequestHandler):
         if length:
             self.rfile.read(length)
         result = respond(action)
+        calls = getattr(self.server, "calls", None)
+        if calls is not None:
+            calls[action] = calls.get(action, 0) + 1
         if isinstance(result, str):
             body = result.encode("utf-8")
             content_type = "application/xml"
@@ -194,16 +197,22 @@ class Handler(BaseHTTPRequestHandler):
 
 
 @pytest.fixture()
-def api_endpoint():
+def api_server():
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     server.daemon_threads = True
+    server.calls = {}
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        yield f"http://127.0.0.1:{server.server_port}"
+        yield server
     finally:
         server.shutdown()
         server.server_close()
+
+
+@pytest.fixture()
+def api_endpoint(api_server):
+    return f"http://127.0.0.1:{api_server.server_port}"
 
 
 def _read_csv(path):
@@ -220,7 +229,16 @@ def test_end_to_end(tmp_path, monkeypatch, api_endpoint):
     monkeypatch.setenv("KSYUN_RM_ENDPOINT", api_endpoint)
 
     exit_code = cli.main(
-        ["--date", "2026-07-31", "--output-dir", str(tmp_path), "--log-level", "ERROR"]
+        [
+            "--date",
+            "2026-07-31",
+            "--output-dir",
+            str(tmp_path),
+            "--cache-db",
+            str(tmp_path / "cache.sqlite3"),
+            "--log-level",
+            "ERROR",
+        ]
     )
     assert exit_code == 0
 
@@ -263,3 +281,80 @@ def test_end_to_end(tmp_path, monkeypatch, api_endpoint):
     assert summary["counts"]["token_rows"] == 3
     assert summary["counts"]["item_bills"] == 1
     assert summary["key_accounts"]["API-KEY-1"]["account_name"] == "eton"
+
+
+REFERENCE_ACTIONS = (
+    "ListAccounts",
+    "ListUsers",
+    "DescribeApikeys",
+    "ListProductGroups",
+    "DescribeModels",
+    "GetModelDetail",
+)
+USAGE_ACTIONS = (
+    "QueryTokenData",
+    "QueryItemBills",
+    "QueryProductConsume",
+    "QueryProjectConsume",
+)
+
+
+def _point_endpoints_at(monkeypatch, api_endpoint):
+    monkeypatch.setenv("KSYUN_ACCESS_KEY", "AKIDEXAMPLE")
+    monkeypatch.setenv("KSYUN_SECRET_KEY", "SK")
+    monkeypatch.setenv("KSYUN_AICP_ENDPOINT", api_endpoint)
+    monkeypatch.setenv("KSYUN_BILL_ENDPOINT", api_endpoint)
+    monkeypatch.setenv("KSYUN_IAM_ENDPOINT", api_endpoint)
+    monkeypatch.setenv("KSYUN_RM_ENDPOINT", api_endpoint)
+
+
+def test_reference_data_cached_between_runs(tmp_path, monkeypatch, api_server, api_endpoint):
+    _point_endpoints_at(monkeypatch, api_endpoint)
+    cache_db = tmp_path / "cache.sqlite3"
+
+    def run(name, *extra):
+        return cli.main(
+            [
+                "--date",
+                "2026-07-31",
+                "--output-dir",
+                str(tmp_path / name),
+                "--cache-db",
+                str(cache_db),
+                "--log-level",
+                "ERROR",
+                *extra,
+            ]
+        )
+
+    assert run("run1") == 0
+    first = dict(api_server.calls)
+    for action in REFERENCE_ACTIONS:
+        assert first.get(action, 0) >= 1, action
+
+    # Second run: reference data comes from SQLite, usage data stays fresh.
+    assert run("run2") == 0
+    second = dict(api_server.calls)
+    for action in REFERENCE_ACTIONS:
+        assert second[action] == first[action], f"{action} should be served from cache"
+    for action in USAGE_ACTIONS:
+        assert second[action] > first[action], f"{action} should be re-queried"
+
+    # Same input -> identical reports even though remote was not consulted for
+    # the reference data.
+    for filename in ("accounts.csv", "api_keys.csv", "reconciled_daily.csv", "token_usage.csv"):
+        assert (tmp_path / "run1" / filename).read_bytes() == (
+            tmp_path / "run2" / filename
+        ).read_bytes(), filename
+
+    # --refresh-cache forces fresh reference data but keeps the snapshot.
+    assert run("run3", "--refresh-cache") == 0
+    third = dict(api_server.calls)
+    for action in REFERENCE_ACTIONS:
+        assert third[action] == second[action] + 1, f"{action} should be re-fetched"
+
+    # --no-cache bypasses the cache entirely.
+    assert run("run4", "--no-cache") == 0
+    fourth = dict(api_server.calls)
+    for action in REFERENCE_ACTIONS:
+        assert fourth[action] == third[action] + 1, f"{action} should be re-fetched"

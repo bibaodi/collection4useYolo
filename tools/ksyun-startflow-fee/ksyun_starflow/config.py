@@ -12,6 +12,7 @@ Secrets are never written to disk by this module.
 
 from __future__ import annotations
 
+import datetime
 import getpass
 import json
 import logging
@@ -39,8 +40,15 @@ DEFAULTS: dict[str, Any] = {
     "timeout": 60.0,
     "retries": 3,
     "max_pages": 1000,
-    "output_dir": "output",
+    # output_dir has no fixed default: a timestamped directory is generated at run time.
+    "cache_db": str(Path.home() / ".cache" / "ksyun-starflow" / "ksyun_starflow.sqlite3"),
+    "cache_enabled": True,
+    "cache_ttl": 86400.0,
+    "cache_refresh": False,
 }
+
+OUTPUT_DIR_PREFIX = "results"
+OUTPUT_DIR_FORMAT = "%y%m%dT%H%M%S"  # e.g. results.261120T162035
 
 ENV_MAP = {
     "access_key": "KSYUN_ACCESS_KEY",
@@ -56,7 +64,17 @@ ENV_MAP = {
     "rm_service": "KSYUN_RM_SERVICE",
     "product_group_name": "KSYUN_PRODUCT_GROUP_NAME",
     "product_group_code": "KSYUN_PRODUCT_GROUP_CODE",
+    "cache_db": "KSYUN_CACHE_DB",
+    "cache_enabled": "KSYUN_CACHE_ENABLED",
+    "cache_ttl": "KSYUN_CACHE_TTL",
+    "cache_refresh": "KSYUN_CACHE_REFRESH",
 }
+
+
+def default_output_dir(now: datetime.datetime | None = None) -> Path:
+    """Per-run output directory name: ``results.yymmddThhMMss``."""
+    stamp = (now or datetime.datetime.now()).strftime(OUTPUT_DIR_FORMAT)
+    return Path(f"{OUTPUT_DIR_PREFIX}.{stamp}")
 
 
 def _first(*values: Any) -> Any:
@@ -64,6 +82,14 @@ def _first(*values: Any) -> Any:
         if value not in (None, ""):
             return value
     return None
+
+
+def _to_bool(value: Any, default: bool = False) -> bool:
+    if value is None or value == "":
+        return default
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() not in ("0", "false", "no", "off")
 
 
 _ACCESS_KEY_LABELS = ("accesskeyid", "access_key_id", "accesskey", "ak")
@@ -197,6 +223,10 @@ class AppConfig:
     retries: int
     max_pages: int
     output_dir: Path
+    cache_db: Path = Path.home() / ".cache" / "ksyun-starflow" / "ksyun_starflow.sqlite3"
+    cache_enabled: bool = True
+    cache_ttl: float = 86400.0
+    cache_refresh: bool = False
     key_subaccount_map: dict[str, str] = field(default_factory=dict)
     price_overrides: dict[str, dict[str, Any]] = field(default_factory=dict)
     config_file: Path | None = None
@@ -215,6 +245,11 @@ class AppConfig:
             "pay_type": self.pay_type,
             "reasoning_types": self.reasoning_types,
             "output_dir": str(self.output_dir),
+            "cache": {
+                "enabled": self.cache_enabled,
+                "db": str(self.cache_db),
+                "ttl_seconds": self.cache_ttl,
+            },
         }
 
 
@@ -263,9 +298,30 @@ def resolve(args: Any) -> AppConfig:
     if isinstance(reasoning_types, str):
         reasoning_types = [reasoning_types]
 
-    output_dir = Path(
-        _first(getattr(args, "output_dir", None), file_value("output_dir"), DEFAULTS["output_dir"])
+    output_dir_value = _first(getattr(args, "output_dir", None), file_value("output_dir"))
+    output_dir = (
+        Path(output_dir_value).expanduser() if output_dir_value else default_output_dir()
+    )
+
+    # Local SQLite cache for slow-changing reference data (accounts, keys, prices).
+    cache_enabled = _to_bool(
+        _first(env_value("cache_enabled"), file_value("cache_enabled"), DEFAULTS["cache_enabled"]),
+        DEFAULTS["cache_enabled"],
+    )
+    if getattr(args, "no_cache", False):
+        cache_enabled = False
+    cache_refresh = bool(getattr(args, "refresh_cache", False)) or _to_bool(
+        _first(env_value("cache_refresh"), file_value("cache_refresh"), DEFAULTS["cache_refresh"]),
+        DEFAULTS["cache_refresh"],
+    )
+    cache_db = Path(
+        _first(getattr(args, "cache_db", None), env_value("cache_db"), file_value("cache_db"))
+        or DEFAULTS["cache_db"]
     ).expanduser()
+    cache_ttl = float(
+        _first(getattr(args, "cache_ttl", None), env_value("cache_ttl"), file_value("cache_ttl"))
+        or DEFAULTS["cache_ttl"]
+    )
 
     key_map_path = getattr(args, "key_subaccount_map", None)
     if key_map_path is None and file_value("key_subaccount_map"):
@@ -313,6 +369,10 @@ def resolve(args: Any) -> AppConfig:
         retries=int(resolve_value("retries")),
         max_pages=int(resolve_value("max_pages")),
         output_dir=output_dir,
+        cache_db=cache_db,
+        cache_enabled=cache_enabled,
+        cache_ttl=cache_ttl,
+        cache_refresh=cache_refresh,
         key_subaccount_map=key_subaccount_map,
         price_overrides=price_overrides,
         config_file=config_path,

@@ -13,6 +13,7 @@ bill month `202611`).
 | [04-project-map-and-workflows.md](04-project-map-and-workflows.md) | Module map, how to run, tests, report inventory |
 | [05-pitfalls-and-decisions.md](05-pitfalls-and-decisions.md) | Traps hit this session and why the code looks the way it does |
 | [06-move-checklist.md](06-move-checklist.md) | What to copy / not copy, how to re-verify after moving |
+| [07-output-dirs-and-cache.md](07-output-dirs-and-cache.md) | Timestamped `results.yymmddThhMMss` output dirs and the SQLite reference-data cache |
 
 ## 30-second summary
 
@@ -27,3 +28,7 @@ bill month `202611`).
   like `"model(千Token):24.8"`), and the **main** account in `UserId`.
   There is no RAM user on a bill line — account split is therefore
   estimated-share based.
+* Output lands in `results.yymmddThhMMss/` by default; slow-changing
+  reference data (accounts, users, keys, product groups, prices) is served
+  from a local SQLite snapshot in `~/.cache/ksyun-starflow/`. See
+  [07](07-output-dirs-and-cache.md).

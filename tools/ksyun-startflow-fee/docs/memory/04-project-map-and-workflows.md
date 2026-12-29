@@ -20,13 +20,15 @@ ksyun-starflow/
 │   ├── pricing.py             # price extraction + cost computation
 │   ├── reconcile.py           # estimated vs official reconciliation
 │   ├── reports.py             # CSV column definitions + writers
-│   └── config.py              # CLI/env/file credential resolution
-├── tests/                     # 33 tests, all offline (mock transport)
+│   ├── cache.py               # SQLite snapshot cache for slow-changing data
+│   └── config.py              # CLI/env/file credential + cache resolution
+├── tests/                     # 43 tests, all offline (mock transport)
 │   ├── test_sigv4.py          # cross-checked against botocore
 │   ├── test_normalize.py
 │   ├── test_pricing.py
 │   ├── test_reconcile.py
-│   └── test_e2e.py            # full run against a mocked API
+│   ├── test_cache.py          # TTL, fingerprints, scope, refresh/pass-through
+│   └── test_e2e.py            # full run against a mocked API (+ cache reuse)
 ├── result-output/             # last real run (2026-11-16)
 ├── output/ output02/ output03/ # earlier scratch runs
 └── docs/memory/
@@ -64,7 +66,13 @@ config.py ──► client.py (SigV4) ──► endpoints.py ──► normalize
 | `propagate_accounts(token_rows, bill_rows, directory)` | attach `account_id/name/type` to bill rows |
 | `reconcile(...)` | see [03](03-pricing-and-reconciliation.md) |
 | `write_reports(..., accounts=…)` | all CSVs + `summary.json` |
+| `build_cache()` | scoped SQLite snapshot cache (see [07](07-output-dirs-and-cache.md)) |
 | `run()` | orchestration, prints the "by RAM account" breakdown |
+
+Reference data (`ListAccounts`, `ListUsers`, `DescribeApikeys`,
+`ListProductGroups`, `DescribeModels`, `GetModelDetail`) is served from the
+local SQLite cache for `cache_ttl` seconds (default 24 h), so repeated runs do
+not re-query it. Usage/bill queries are always live.
 
 ## Run
 
@@ -79,6 +87,9 @@ python main.py --date 2026-11-16 --config accesskey.txt --output-dir result-outp
 # a month
 python main.py --start 2026-11-01 --end 2026-11-16 --output-dir result-output
 
+# omit --output-dir to get results.yymmddThhMMss/
+python main.py --date 2026-11-16 --config accesskey.txt
+
 # plan only, no API calls
 python main.py --date 2026-11-16 --dry-run
 ```
@@ -89,12 +100,13 @@ Credentials resolution: `--ak/--sk` → `KSYUN_ACCESS_KEY`/`KSYUN_SECRET_KEY`
 Useful flags: `--reasoning-type normal` (cuts request count),
 `--group-by keyId`, `--no-account-discovery`, `--key-subaccount-map`,
 `--price-overrides`, `--no-token` / `--no-official` / `--no-consume`,
-`--log-level DEBUG`, `--max-pages`, `--bill-page-size`.
+`--cache-db` / `--cache-ttl` / `--no-cache` / `--refresh-cache` /
+`--clear-cache`, `--log-level DEBUG`, `--max-pages`, `--bill-page-size`.
 
 ## Tests
 
 ```bash
-python3 -m pytest -q -p no:cacheprovider      # 33 passed
+python3 -m pytest -q -p no:cacheprovider      # 43 passed
 # the -p no:cacheprovider is needed on the SMB share (see 05)
 ```
 

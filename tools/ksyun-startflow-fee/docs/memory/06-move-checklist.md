@@ -22,7 +22,9 @@ ksyun-starflow/
 | `config.yaml` (if present) | may contain AK/SK |
 | `__pycache__/`, `.pytest_cache/` | stale bytecode / gvfs-incompatible cache |
 | `output/`, `output02/`, `output03/` | scratch runs from before the account fix |
+| `results.*/` | per-run timestamped output directories (default since 2026-11-20) |
 | `result-output/` | regenerable; keep only if you need the 2026-11-16 snapshot |
+| `.cache/` (if present) | an SQLite cache override; the default lives in `~/.cache/ksyun-starflow/` |
 | `.venv/` | rebuild it |
 
 A safe copy:
@@ -62,15 +64,19 @@ is a repo.
 ## Verify after moving
 
 ```bash
-# 1. tests — expect 33 passed
+# 1. tests — expect 43 passed
 python3 -m pytest -q -p no:cacheprovider
 
 # 2. plan only (no API calls)
 python main.py --date 2026-11-16 --dry-run
 
-# 3. real run
+# 3. real run (use --no-cache on a fresh host to force a full reference fetch)
 python main.py --date 2026-11-16 --config accesskey.txt --output-dir result-output
 ```
+
+The local SQLite cache (`~/.cache/ksyun-starflow/ksyun_starflow.sqlite3`) is
+machine-local and safe to delete or leave behind; see
+[07](07-output-dirs-and-cache.md).
 
 Expected from step 3 (numbers drift as today's bill accrues — the account
 names and 5 keys must match):

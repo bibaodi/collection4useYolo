@@ -1,0 +1,215 @@
+{
+  "generated_at": "2026-11-20T08:26:27+00:00",
+  "date_range": {
+    "start": "2026-11-01",
+    "end": "2026-11-20"
+  },
+  "bill_months": [
+    "202611"
+  ],
+  "product_group": {
+    "name": "星流",
+    "code": "KSP"
+  },
+  "config": {
+    "access_key": "AKLT***",
+    "secret_key": "***",
+    "region": "cn-beijing-6",
+    "aicp_endpoint": "https://aicp.api.ksyun.com",
+    "bill_endpoint": "https://bill-union.api.ksyun.com",
+    "iam_endpoint": "https://iam.api.ksyun.com",
+    "rm_endpoint": "https://resourcemanager.api.ksyun.com",
+    "product_group_name": "星流",
+    "product_group_code": "KSP",
+    "pay_type": 1,
+    "reasoning_types": [
+      "normal",
+      "batch",
+      "web"
+    ],
+    "output_dir": "output"
+  },
+  "accounts": [
+    {
+      "account_id": "bWli805PTWerBiiHjHopeA",
+      "account_name": "baolin.du",
+      "account_type": "iam_user",
+      "login_name": "baolin.du",
+      "real_name": "baolin",
+      "email": "dubl@medicalxy.com",
+      "main_account_id": "2000192131"
+    },
+    {
+      "account_id": "xkvCwObeTNCdhw8Cs9hoKA",
+      "account_name": "xiaoyong.mou",
+      "account_type": "iam_user",
+      "login_name": "xiaoyong.mou",
+      "real_name": "xiaoyong",
+      "email": "mouxy@medicalxy.com",
+      "main_account_id": "2000192131"
+    },
+    {
+      "account_id": "cOYG55pRNeJmdLU1Rvmg",
+      "account_name": "ruisong.chen",
+      "account_type": "iam_user",
+      "login_name": "ruisong.chen",
+      "real_name": "ruisong",
+      "email": "chenrs@medicalxy.com",
+      "main_account_id": "2000192131"
+    },
+    {
+      "account_id": "IiQ92K6gQVePrctkKWGKQ",
+      "account_name": "yafan.zhai",
+      "account_type": "iam_user",
+      "login_name": "yafan.zhai",
+      "real_name": "yafan",
+      "email": "zhaiyf@medicalxy.com",
+      "main_account_id": "2000192131"
+    },
+    {
+      "account_id": "Fq3RG0HVTQmCEWChBIQyQ",
+      "account_name": "quanlong.zhu",
+      "account_type": "iam_user",
+      "login_name": "quanlong.zhu",
+      "real_name": "quanlong",
+      "email": "zhuql@medicalxy.com",
+      "main_account_id": "2000192131"
+    },
+    {
+      "account_id": "pPpqS9YYS1ydNq9xvDwHw",
+      "account_name": "ruiying.ye",
+      "account_type": "iam_user",
+      "login_name": "ruiying.ye",
+      "real_name": "ruiying",
+      "email": "yery@medicalxy.com",
+      "main_account_id": "2000192131"
+    },
+    {
+      "account_id": "ARkgUxbRQWc3oWfiL0n8A",
+      "account_name": "eton",
+      "account_type": "iam_user",
+      "login_name": "eton",
+      "real_name": "eton",
+      "email": "bibd@medicalxy.com",
+      "main_account_id": "2000192131"
+    },
+    {
+      "account_id": "2000192131",
+      "account_name": "root",
+      "account_type": "root",
+      "login_name": "",
+      "real_name": "",
+      "email": "",
+      "main_account_id": ""
+    }
+  ],
+  "key_accounts": {
+    "API-KEY-1320369355473821696": {
+      "account_id": "bWli805PTWerBiiHjHopeA",
+      "account_name": "baolin.du",
+      "account_type": "iam_user"
+    },
+    "API-KEY-1319999874767626240": {
+      "account_id": "Fq3RG0HVTQmCEWChBIQyQ",
+      "account_name": "quanlong.zhu",
+      "account_type": "iam_user"
+    },
+    "API-KEY-1319707462627254272": {
+      "account_id": "pPpqS9YYS1ydNq9xvDwHw",
+      "account_name": "ruiying.ye",
+      "account_type": "iam_user"
+    },
+    "API-KEY-1319703773481033728": {
+      "account_id": "IiQ92K6gQVePrctkKWGKQ",
+      "account_name": "yafan.zhai",
+      "account_type": "iam_user"
+    },
+    "API-KEY-1319694563166937088": {
+      "account_id": "cOYG55pRNeJmdLU1Rvmg",
+      "account_name": "ruisong.chen",
+      "account_type": "iam_user"
+    },
+    "API-KEY-1319677108893802496": {
+      "account_id": "ARkgUxbRQWc3oWfiL0n8A",
+      "account_name": "eton",
+      "account_type": "iam_user"
+    },
+    "API-KEY-1315038504406061056": {
+      "account_id": "2000192131",
+      "account_name": "root",
+      "account_type": "root"
+    }
+  },
+  "counts": {
+    "api_keys": 7,
+    "accounts": 8,
+    "token_rows": 67,
+    "item_bills": 239,
+    "product_consume": 13,
+    "project_consume": 14,
+    "reconciled_rows": 67
+  },
+  "totals": {
+    "estimated_cost": "208.410936",
+    "official_cost": "97.490000",
+    "allocated_cost": "98.330000"
+  },
+  "by_account": [
+    {
+      "account_id": "2000192131",
+      "account_name": "root",
+      "account_type": "root",
+      "estimated_cost": "16.792555",
+      "official_cost": "8.360000",
+      "allocated_cost": "8.360000"
+    },
+    {
+      "account_id": "pPpqS9YYS1ydNq9xvDwHw",
+      "account_name": "ruiying.ye",
+      "account_type": "iam_user",
+      "estimated_cost": "12.486828",
+      "official_cost": "0.481030",
+      "allocated_cost": "0.481030"
+    },
+    {
+      "account_id": "IiQ92K6gQVePrctkKWGKQ",
+      "account_name": "yafan.zhai",
+      "account_type": "iam_user",
+      "estimated_cost": "0.035416",
+      "official_cost": "0.014777",
+      "allocated_cost": "0.014777"
+    },
+    {
+      "account_id": "cOYG55pRNeJmdLU1Rvmg",
+      "account_name": "ruisong.chen",
+      "account_type": "iam_user",
+      "estimated_cost": "158.360455",
+      "official_cost": "70.244833",
+      "allocated_cost": "70.503456"
+    },
+    {
+      "account_id": "ARkgUxbRQWc3oWfiL0n8A",
+      "account_name": "eton",
+      "account_type": "iam_user",
+      "estimated_cost": "10.908382",
+      "official_cost": "11.856907",
+      "allocated_cost": "12.317733"
+    },
+    {
+      "account_id": "bWli805PTWerBiiHjHopeA",
+      "account_name": "baolin.du",
+      "account_type": "iam_user",
+      "estimated_cost": "9.771066",
+      "official_cost": "6.477725",
+      "allocated_cost": "6.598276"
+    },
+    {
+      "account_id": "Fq3RG0HVTQmCEWChBIQyQ",
+      "account_name": "quanlong.zhu",
+      "account_type": "iam_user",
+      "estimated_cost": "0.056234",
+      "official_cost": "0.054728",
+      "allocated_cost": "0.054728"
+    }
+  ]
+}

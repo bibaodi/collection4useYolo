@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import logging
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -11,6 +12,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
 from . import endpoints, normalize, pricing, reconcile, reports
+from .cache import LocalCache
 from .client import KsyunAPIError, KsyunClient
 from .config import AppConfig, resolve
 
@@ -89,64 +91,92 @@ def build_clients(cfg: AppConfig) -> tuple[KsyunClient, KsyunClient, KsyunClient
     )
 
 
+def build_cache(cfg: AppConfig) -> LocalCache:
+    """Cache scoped by credentials + region so accounts never share a snapshot."""
+    scope = hashlib.sha256(
+        f"{cfg.access_key}:{cfg.region}:{cfg.aicp_endpoint}".encode("utf-8")
+    ).hexdigest()[:16]
+    return LocalCache(
+        cfg.cache_db,
+        scope=scope,
+        ttl=cfg.cache_ttl,
+        enabled=cfg.cache_enabled,
+        refresh=cfg.cache_refresh,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Discovery
 # ---------------------------------------------------------------------------
-def discover_accounts(rm_client: KsyunClient, cfg: AppConfig) -> list[dict[str, str]]:
+def discover_accounts(
+    rm_client: KsyunClient, cfg: AppConfig, cache: LocalCache | None = None
+) -> list[dict[str, str]]:
     """List managed / member sub-accounts (托管子账号) under this directory."""
-    try:
-        raw_accounts = endpoints.list_accounts(rm_client, max_pages=cfg.max_pages)
-    except KsyunAPIError as exc:
-        log.warning(
-            "ListAccounts failed (%s); falling back to IAM users / API-key owners",
-            exc,
-        )
-        return []
-
-    accounts: list[dict[str, str]] = []
-    for item in raw_accounts:
-        normalised = normalize.normalize_account_row(item)
-        if normalised["account_id"]:
-            accounts.append(
-                {
-                    "account_id": normalised["account_id"],
-                    "account_name": normalised["account_name"],
-                    "account_type": normalize.ACCOUNT_TYPE_MANAGED,
-                    "login_name": "",
-                    "real_name": "",
-                    "email": "",
-                    "main_account_id": "",
-                }
+    def fetch() -> list[dict[str, str]] | None:
+        try:
+            raw_accounts = endpoints.list_accounts(rm_client, max_pages=cfg.max_pages)
+        except KsyunAPIError as exc:
+            log.warning(
+                "ListAccounts failed (%s); falling back to IAM users / API-key owners",
+                exc,
             )
-    log.info("discovered %d managed sub-account(s) via ListAccounts", len(accounts))
-    return accounts
+            return None
+
+        accounts: list[dict[str, str]] = []
+        for item in raw_accounts:
+            normalised = normalize.normalize_account_row(item)
+            if normalised["account_id"]:
+                accounts.append(
+                    {
+                        "account_id": normalised["account_id"],
+                        "account_name": normalised["account_name"],
+                        "account_type": normalize.ACCOUNT_TYPE_MANAGED,
+                        "login_name": "",
+                        "real_name": "",
+                        "email": "",
+                        "main_account_id": "",
+                    }
+                )
+        log.info("discovered %d managed sub-account(s) via ListAccounts", len(accounts))
+        return accounts
+
+    if cache is None:
+        return fetch() or []
+    return cache.call("accounts", "managed", fetch) or []
 
 
-def discover_users(iam_client: KsyunClient, cfg: AppConfig) -> list[dict[str, str]]:
+def discover_users(
+    iam_client: KsyunClient, cfg: AppConfig, cache: LocalCache | None = None
+) -> list[dict[str, str]]:
     """List IAM users (子用户) — the ``CreateUserId`` owner of an API key."""
-    try:
-        raw_users = endpoints.list_users(iam_client, max_pages=cfg.max_pages)
-    except KsyunAPIError as exc:
-        log.warning("ListUsers failed (%s); API-key owners are still reported", exc)
-        return []
+    def fetch() -> list[dict[str, str]] | None:
+        try:
+            raw_users = endpoints.list_users(iam_client, max_pages=cfg.max_pages)
+        except KsyunAPIError as exc:
+            log.warning("ListUsers failed (%s); API-key owners are still reported", exc)
+            return None
 
-    users: list[dict[str, str]] = []
-    for item in raw_users:
-        normalised = normalize.normalize_user_row(item)
-        if normalised["account_id"]:
-            users.append(
-                {
-                    "account_id": normalised["account_id"],
-                    "account_name": normalised["account_name"],
-                    "account_type": normalised["account_type"],
-                    "login_name": normalised["login_name"],
-                    "real_name": normalised["real_name"],
-                    "email": normalised["email"],
-                    "main_account_id": normalised["main_account_id"],
-                }
-            )
-    log.info("discovered %d IAM user(s) via ListUsers", len(users))
-    return users
+        users: list[dict[str, str]] = []
+        for item in raw_users:
+            normalised = normalize.normalize_user_row(item)
+            if normalised["account_id"]:
+                users.append(
+                    {
+                        "account_id": normalised["account_id"],
+                        "account_name": normalised["account_name"],
+                        "account_type": normalised["account_type"],
+                        "login_name": normalised["login_name"],
+                        "real_name": normalised["real_name"],
+                        "email": normalised["email"],
+                        "main_account_id": normalised["main_account_id"],
+                    }
+                )
+        log.info("discovered %d IAM user(s) via ListUsers", len(users))
+        return users
+
+    if cache is None:
+        return fetch() or []
+    return cache.call("users", "iam", fetch) or []
 
 
 def build_account_directory(
@@ -244,15 +274,20 @@ def resolve_key_accounts(
 
 
 def resolve_product_group_code(
-    bill_client: KsyunClient, cfg: AppConfig
+    bill_client: KsyunClient, cfg: AppConfig, cache: LocalCache | None = None
 ) -> str | None:
     if cfg.product_group_code:
         return cfg.product_group_code
 
-    try:
-        groups = endpoints.list_product_groups(bill_client)
-    except KsyunAPIError as exc:
-        log.warning("ListProductGroups failed (%s); set --product-group-code", exc)
+    def fetch() -> list[dict[str, Any]] | None:
+        try:
+            return endpoints.list_product_groups(bill_client)
+        except KsyunAPIError as exc:
+            log.warning("ListProductGroups failed (%s); set --product-group-code", exc)
+            return None
+
+    groups = cache.call("product_groups", "list", fetch) if cache else fetch()
+    if not groups:
         return None
 
     wanted = (cfg.product_group_name or "").strip().lower()
@@ -277,12 +312,19 @@ def resolve_product_group_code(
     return None
 
 
-def fetch_api_keys(aicp_client: KsyunClient, cfg: AppConfig) -> list[dict[str, Any]]:
-    raw_keys = endpoints.describe_apikeys(aicp_client, max_pages=cfg.max_pages)
-    keys = [normalize.normalize_api_key_row(item) for item in raw_keys]
-    keys = [key for key in keys if key["key_id"]]
-    log.info("fetched %d API key(s)", len(keys))
-    return keys
+def fetch_api_keys(
+    aicp_client: KsyunClient, cfg: AppConfig, cache: LocalCache | None = None
+) -> list[dict[str, Any]]:
+    def fetch() -> list[dict[str, Any]]:
+        raw_keys = endpoints.describe_apikeys(aicp_client, max_pages=cfg.max_pages)
+        keys = [normalize.normalize_api_key_row(item) for item in raw_keys]
+        keys = [key for key in keys if key["key_id"]]
+        log.info("fetched %d API key(s)", len(keys))
+        return keys
+
+    if cache is None:
+        return fetch()
+    return cache.call("api_keys", "list", fetch) or []
 
 
 # ---------------------------------------------------------------------------
@@ -370,9 +412,13 @@ def load_prices(
     aicp_client: KsyunClient,
     cfg: AppConfig,
     model_names: Iterable[str],
+    cache: LocalCache | None = None,
 ) -> pricing.PriceBook:
-    raw_models = endpoints.describe_models(aicp_client, max_pages=cfg.max_pages)
-    models = [normalize.normalize_model_row(item) for item in raw_models]
+    def fetch_models() -> list[dict[str, Any]]:
+        raw_models = endpoints.describe_models(aicp_client, max_pages=cfg.max_pages)
+        return [normalize.normalize_model_row(item) for item in raw_models]
+
+    models = (cache.call("models", "list", fetch_models) if cache else fetch_models()) or []
 
     name_to_id: dict[str, str] = {}
     for model in models:
@@ -386,10 +432,17 @@ def load_prices(
         model_id = name_to_id.get(model_name, "")
         detail: dict[str, Any] = {}
         if model_id:
-            try:
-                detail = endpoints.get_model_detail(aicp_client, model_id)
-            except KsyunAPIError as exc:
-                log.warning("GetModelDetail(%s) failed: %s", model_id, exc)
+            def fetch_detail(model_id: str = model_id) -> dict[str, Any] | None:
+                try:
+                    return endpoints.get_model_detail(aicp_client, model_id)
+                except KsyunAPIError as exc:
+                    log.warning("GetModelDetail(%s) failed: %s", model_id, exc)
+                    return None
+
+            if cache is not None:
+                detail = cache.call("model_detail", model_id, fetch_detail) or {}
+            else:
+                detail = fetch_detail() or {}
         else:
             log.warning("model %r not present in DescribeModels", model_name)
 
@@ -729,7 +782,34 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--bill-page-size", type=int, default=1000, help="QueryItemBills page size")
 
     # Output / behaviour
-    parser.add_argument("--output-dir", help="output directory (default: ./output)")
+    parser.add_argument(
+        "--output-dir",
+        help="output directory (default: ./results.yymmddThhMMss for the run)",
+    )
+    parser.add_argument(
+        "--cache-db",
+        help="SQLite cache for slow-changing data (default: ~/.cache/ksyun-starflow/ksyun_starflow.sqlite3)",
+    )
+    parser.add_argument(
+        "--cache-ttl",
+        type=float,
+        help="seconds a cached snapshot stays fresh (default: 86400)",
+    )
+    parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="disable the local cache; fetch reference data every run",
+    )
+    parser.add_argument(
+        "--refresh-cache",
+        action="store_true",
+        help="re-fetch reference data now and update the local cache",
+    )
+    parser.add_argument(
+        "--clear-cache",
+        action="store_true",
+        help="drop this account's cached snapshots before running",
+    )
     parser.add_argument("--log-level", default="INFO", help="DEBUG/INFO/WARNING/ERROR")
     parser.add_argument("--no-token", action="store_true", help="skip QueryTokenData")
     parser.add_argument("--no-official", action="store_true", help="skip QueryItemBills")
@@ -759,13 +839,21 @@ def run(args: argparse.Namespace) -> int:
         print(f"  dates        : {days[0]} .. {days[-1]}")
         print(f"  bill months  : {', '.join(months)}")
         print(f"  output dir   : {cfg.output_dir}")
+        print(
+            f"  cache        : {cfg.cache_enabled and str(cfg.cache_db) or 'disabled'}"
+            + (f" (ttl {cfg.cache_ttl:.0f}s)" if cfg.cache_enabled else "")
+        )
         print(f"  product group: {cfg.product_group_name} ({cfg.product_group_code or 'auto'})")
         print(f"  sub accounts : {args.sub_account_id or 'auto-discover'}")
         return 0
 
     aicp_client, bill_client, _iam_client, rm_client = build_clients(cfg)
+    cache = build_cache(cfg)
+    if getattr(args, "clear_cache", False):
+        removed = cache.clear()
+        log.info("cleared %d cached snapshot(s) for this account", removed)
 
-    cfg.product_group_code = resolve_product_group_code(bill_client, cfg)
+    cfg.product_group_code = resolve_product_group_code(bill_client, cfg, cache)
     if not cfg.product_group_code:
         log.warning(
             "ProductGroupCode is not set; QueryItemBills will return all product lines"
@@ -783,15 +871,15 @@ def run(args: argparse.Namespace) -> int:
     elif args.no_account_discovery:
         sub_accounts = []
     else:
-        sub_accounts = discover_accounts(rm_client, cfg)
+        sub_accounts = discover_accounts(rm_client, cfg, cache)
 
     users: list[dict[str, str]] = []
     if not args.no_account_discovery:
-        users = discover_users(_iam_client, cfg)
+        users = discover_users(_iam_client, cfg, cache)
 
     api_keys: list[dict[str, Any]] = []
     if not args.no_token:
-        api_keys = fetch_api_keys(aicp_client, cfg)
+        api_keys = fetch_api_keys(aicp_client, cfg, cache)
 
     # KeyId -> RAM account, from CreateUserId / CreateUserName plus overrides.
     directory = build_account_directory(
@@ -826,7 +914,7 @@ def run(args: argparse.Namespace) -> int:
 
     if not args.no_token:
         model_names = {row["model_name"] for row in token_rows if row["model_name"]}
-        price_book = load_prices(aicp_client, cfg, model_names)
+        price_book = load_prices(aicp_client, cfg, model_names, cache)
         for row in token_rows:
             prices = price_book.require(model_name=row["model_name"])
             row["estimated_cost"] = pricing.estimate_cost(row, prices)
@@ -930,6 +1018,8 @@ def run(args: argparse.Namespace) -> int:
     print(f"  output     : {cfg.output_dir.resolve()}")
     for name, path in written.items():
         print(f"    - {name}: {path.name}")
+    log.info(cache.summary())
+    cache.close()
     return 0
 
 

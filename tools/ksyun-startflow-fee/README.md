@@ -29,16 +29,17 @@ export KSYUN_ACCESS_KEY='AK...'
 export KSYUN_SECRET_KEY='SK...'
 
 # Single day
-python main.py --date 2026-07-31 --output-dir output
+python main.py --date 2026-07-31
 
 # A month, split per managed sub-account
 python main.py --start 2026-07-01 --end 2026-07-31 \
     --sub-account-id 2031447841 \
-    --sub-account-id 2031447842 \
-    --output-dir output
+    --sub-account-id 2031447842
 ```
 
-Output lands in `output/` (see [Reports](#reports)).
+Output lands in a per-run timestamped directory named
+`results.yymmddThhMMss` (e.g. `results.261120T162035`); pass `--output-dir`
+to choose a fixed one. See [Reports](#reports).
 
 ## Credentials
 
@@ -189,6 +190,35 @@ Reconciliation (workflow doc section 9), adapted to the account × model grain:
 `allocated_cost` additionally carries the residual — use `allocated_cost`
 when you need the account totals to add up to the official 星流 bill.
 
+## Local cache (slow-changing data)
+
+Reference data changes rarely yet would otherwise be re-queried on every run.
+A local SQLite database (`~/.cache/ksyun-starflow/ksyun_starflow.sqlite3` by
+default) keeps snapshots of:
+
+- managed sub-accounts (`ListAccounts`)
+- IAM users (`ListUsers`)
+- API keys and the KeyId → owner map (`DescribeApikeys`)
+- product groups (`ListProductGroups`)
+- the model list and per-model pricing (`DescribeModels` / `GetModelDetail`)
+
+While a snapshot is younger than `cache_ttl` (default 24 h) it is used and the
+remote endpoint is skipped. Once it expires the API is queried again; the new
+payload is hashed against the stored one and, when unchanged, the local
+snapshot is kept and reused, so reports stay identical across runs. Usage and
+bill queries (`QueryTokenData`, `QueryItemBills`, `QueryProductConsume`,
+`QueryProjectConsume`) are **never** cached — they are always fetched fresh.
+
+Entries are scoped by a hash of AccessKey + region + endpoint, so different
+accounts sharing one cache file never see each other's data. Use
+`--refresh-cache` to force a re-fetch, `--no-cache` to bypass the cache, or
+`--clear-cache` to drop this account's entries.
+
+Because the API-key list drives the per-key usage queries, a newly created key
+contributes to reports only after the TTL expires (or after
+`--refresh-cache` / `--no-cache`). Lower `--cache-ttl` if new keys appear
+often; at the default 24 h they may lag by up to a day.
+
 ## CLI reference
 
 ```
@@ -206,7 +236,12 @@ when you need the account totals to add up to the official 星流 bill.
 --group-by FIELD              model / keyId / endpointId (default: model)
 --price-overrides FILE        per-model price overrides
 --pay-type N                  QueryItemBills pay type (0=prepaid, 1=realtime, 2=postpaid)
---output-dir DIR              default ./output
+--output-dir DIR              default ./results.yymmddThhMMss (per run)
+--cache-db FILE               SQLite cache (default ~/.cache/ksyun-starflow/ksyun_starflow.sqlite3)
+--cache-ttl SECONDS           how long reference data stays fresh (default 86400)
+--no-cache                    disable the local cache
+--refresh-cache               re-fetch reference data and update the cache
+--clear-cache                 drop this account's cached snapshots
 --timeout / --retries         HTTP tuning
 --max-pages N                 pagination safety cap
 --bill-page-size N            QueryItemBills page size (max 1000)

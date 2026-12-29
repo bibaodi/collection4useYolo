@@ -67,6 +67,8 @@ evalOut_*
 eval_output/
 res_*/
 result-*/
+results.*/
+.cache/
 
 # ---------------------------------------------------------------------------
 # Local-only data (large datasets, result dumps, spreadsheets)

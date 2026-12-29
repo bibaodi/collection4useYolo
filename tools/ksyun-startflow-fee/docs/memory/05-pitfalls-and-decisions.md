@@ -78,10 +78,29 @@ code.
 * Only `ReasoningType=normal` had data (`batch`/`web` empty; the model has
   `Batch: false`).
 
+## Local cache
+
+* Slow-changing reference data — accounts (`ListAccounts`), IAM users
+  (`ListUsers`), API keys (`DescribeApikeys`), product groups
+  (`ListProductGroups`) and model prices (`DescribeModels`/`GetModelDetail`) —
+  is snapshotted in a local SQLite DB. Usage/bill queries are never cached.
+* Default path is `~/.cache/ksyun-starflow/ksyun_starflow.sqlite3` (not the
+  repo dir: the project may sit on a gvfs SMB share where SQLite/WAL fails).
+  On an unusable filesystem the cache disables itself with a warning instead of
+  aborting the run.
+* Entries are fingerprinted with SHA-256 over canonical JSON. On expiry or
+  `--refresh-cache`, an unchanged payload keeps the existing DB row; a changed
+  payload replaces it. TTL defaults to 86 400 s.
+* Scope is `sha256(access_key + region + aicp_endpoint)[:16]`, so one cache
+  file can serve several accounts without cross-contamination.
+* `--no-cache` disables, `--refresh-cache` forces a remote re-fetch,
+  `--clear-cache` drops only the current scope's entries.
+
 ## Deliberate non-goals
 
 * The app is **read-only** (`Describe*` / `Query*` only).
-* No database, no daemon, no scheduling — CSV in, downstream tooling out.
+* No database server, no daemon, no scheduling — CSV in, downstream tooling
+  out. The SQLite snapshot cache above is the only persistence.
 * No per-API-key cost breakdown as the primary output. The user was explicit:
   *"i do not care statis by api-key, but by account and model name. the
   account indexed result is necessary."* `api_key_daily.csv` exists only as
