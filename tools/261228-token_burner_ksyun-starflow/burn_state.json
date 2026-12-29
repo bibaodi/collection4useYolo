@@ -12,18 +12,18 @@
   "api_start_date": "2026-12-29",
   "counters": {
     "fail": 0,
-    "hit": 6563713280,
+    "hit": 9992736384,
     "http_429": 9,
-    "lat_n": 6718,
-    "lat_sum": 26070.98217696912,
-    "miss": 7612626,
-    "ok": 6718,
-    "out": 6718,
-    "reasoning": 6715,
-    "total": 6571332624
+    "lat_n": 10224,
+    "lat_sum": 33486.09926266424,
+    "miss": 8043024,
+    "ok": 10224,
+    "out": 10224,
+    "reasoning": 10219,
+    "total": 10000789632
   },
-  "finished": false,
-  "finished_at": null,
+  "finished": true,
+  "finished_at": "2026-12-29T19:51:12+08:00",
   "job_signature": {
     "input_target": 989184,
     "model": "deepseek-v4.1-flash-1017",
@@ -52,15 +52,15 @@
       "requests": 0
     },
     "offpeak": {
-      "hit": 6563713280,
-      "miss": 7612626,
-      "out": 6718,
-      "requests": 6718
+      "hit": 9992736384,
+      "miss": 8043024,
+      "out": 10224,
+      "requests": 10224
     }
   },
   "per_req_total": 978168,
   "started_at": "2026-12-29T12:03:15+08:00",
-  "stop_reason": null,
-  "updated_at": "2026-12-29T19:14:45+08:00",
+  "stop_reason": "target reached",
+  "updated_at": "2026-12-29T19:51:12+08:00",
   "version": 1
 }

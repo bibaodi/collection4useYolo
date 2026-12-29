@@ -9,12 +9,36 @@
     "row_found": false
   },
   "api_baseline_available": true,
-  "api_final": null,
+  "api_final": {
+    "baseline_available": true,
+    "days": {
+      "2026-12-29": {
+        "api_error": false,
+        "hit": 9992736384,
+        "input": 10001757575,
+        "miss": 8042777,
+        "output": 10225,
+        "raw_total": 10001767800,
+        "row_found": true,
+        "total": 10001767800
+      }
+    },
+    "end_date": "2026-12-29",
+    "failed_days": 0,
+    "hit": 9992736384,
+    "input": 10001757575,
+    "input_image": 0,
+    "miss": 8042777,
+    "ok_days": 1,
+    "output": 10225,
+    "start_date": "2026-12-29",
+    "total": 10001767800
+  },
   "args_safe": {
     "accesskey_file": "/home/eton/00-srcs/ml_collections4yolo/tools/ksyun-startflow-fee/accesskey.txt",
     "align_block": 1024,
     "api_final_poll": 10.0,
-    "api_final_wait": 120.0,
+    "api_final_wait": 300.0,
     "cache_idle_warm_sec": 300.0,
     "cache_warm_wait": 60.0,
     "chars_per_token": 1.97,
@@ -24,41 +48,283 @@
     "input_tokens_requested": 990000,
     "max_retries": 6,
     "max_test_tokens": 50000000,
-    "model_rpm": 500,
-    "model_tpm": 5000000,
+    "model_rpm": 2000,
+    "model_tpm": 100000000,
     "offpeak_tz": "Asia/Shanghai",
-    "offpeak_window_override": "12:00:00-14:00:00",
+    "offpeak_window_override": "18:00:00-23:59:59",
     "preflight_reqs": 2,
     "rate_safety_factor": 0.98,
-    "rpm_cap": 490,
+    "rpm_cap": 1960,
     "rpm_cap_requested": 0,
     "skip_offpeak_gate": false,
     "throttle_wait": 60,
     "timeout": 600,
-    "tpm_cap": 4900000,
+    "tpm_cap": 98000000,
     "tpm_cap_requested": 0,
-    "wait_for_offpeak": false,
+    "wait_for_offpeak": true,
     "warm_every": 240,
     "warmup": true,
     "warmup_high_hit_reqs": 2,
     "warmup_max_probes": 8,
     "warmup_min_hit_ratio": 0.995
   },
-  "avg_latency_s": 3.1475212393852416,
-  "bill_summary": null,
-  "cache_hit_ratio_pct": 92.2955,
-  "cost_cny_est_total": 0.6315420592,
-  "counters": {
-    "hit": 11736448,
-    "http_429": 0,
-    "miss": 979723,
-    "out": 13,
-    "reasoning": 11,
-    "requests_fail": 0,
-    "requests_ok": 13,
-    "total": 12716184
+  "avg_latency_s": 3.275244450573576,
+  "bill_summary": {
+    "groups": [
+      {
+        "amount_cny": 0.06,
+        "bill_start": "2026-12-29 13:00:00",
+        "contract_price": "0.00208",
+        "contract_unit": "千Token/小时",
+        "mode": "offpeak",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费-闲时",
+          "TIER:standard",
+          "TOKEN类型:模型输出token"
+        ],
+        "quantity_k_token": 27.599
+      },
+      {
+        "amount_cny": 0.08,
+        "bill_start": "2026-12-29 13:00:00",
+        "contract_price": "0.00052",
+        "contract_unit": "千Token/小时",
+        "mode": "offpeak",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费-闲时",
+          "TIER:standard",
+          "TOKEN类型:请求token-cache未命中"
+        ],
+        "quantity_k_token": 163.104
+      },
+      {
+        "amount_cny": 0.17,
+        "bill_start": "2026-12-29 13:00:00",
+        "contract_price": "0.0000104",
+        "contract_unit": "千Token/小时",
+        "mode": "offpeak",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费-闲时",
+          "TIER:standard",
+          "TOKEN类型:请求token-cache命中"
+        ],
+        "quantity_k_token": 16356.48
+      },
+      {
+        "amount_cny": 0.19,
+        "bill_start": "2026-12-29 14:00:00",
+        "contract_price": "0.004",
+        "contract_unit": "千Token/小时",
+        "mode": "normal",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费",
+          "TIER:standard",
+          "TOKEN类型:模型输出token"
+        ],
+        "quantity_k_token": 47.132
+      },
+      {
+        "amount_cny": 0.02,
+        "bill_start": "2026-12-29 14:00:00",
+        "contract_price": "0.00002",
+        "contract_unit": "千Token/小时",
+        "mode": "normal",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费",
+          "TIER:standard",
+          "TOKEN类型:请求token-cache命中"
+        ],
+        "quantity_k_token": 1076.864
+      },
+      {
+        "amount_cny": 1.67,
+        "bill_start": "2026-12-29 14:00:00",
+        "contract_price": "0.001",
+        "contract_unit": "千Token/小时",
+        "mode": "normal",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费",
+          "TIER:standard",
+          "TOKEN类型:请求token-cache未命中"
+        ],
+        "quantity_k_token": 1666.792
+      },
+      {
+        "amount_cny": 0.75,
+        "bill_start": "2026-12-29 15:00:00",
+        "contract_price": "0.001",
+        "contract_unit": "千Token/小时",
+        "mode": "normal",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费",
+          "TIER:standard",
+          "TOKEN类型:请求token-cache未命中"
+        ],
+        "quantity_k_token": 758.989
+      },
+      {
+        "amount_cny": 0.2,
+        "bill_start": "2026-12-29 15:00:00",
+        "contract_price": "0.00002",
+        "contract_unit": "千Token/小时",
+        "mode": "normal",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费",
+          "TIER:standard",
+          "TOKEN类型:请求token-cache命中"
+        ],
+        "quantity_k_token": 10045.568
+      },
+      {
+        "amount_cny": 0.12,
+        "bill_start": "2026-12-29 15:00:00",
+        "contract_price": "0.004",
+        "contract_unit": "千Token/小时",
+        "mode": "normal",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费",
+          "TIER:standard",
+          "TOKEN类型:模型输出token"
+        ],
+        "quantity_k_token": 29.564
+      },
+      {
+        "amount_cny": 0.01,
+        "bill_start": "2026-12-29 16:00:00",
+        "contract_price": "0.001",
+        "contract_unit": "千Token/小时",
+        "mode": "normal",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费",
+          "TIER:standard",
+          "TOKEN类型:请求token-cache未命中"
+        ],
+        "quantity_k_token": 1.082
+      },
+      {
+        "amount_cny": 0.03,
+        "bill_start": "2026-12-29 16:00:00",
+        "contract_price": "0.004",
+        "contract_unit": "千Token/小时",
+        "mode": "normal",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费",
+          "TIER:standard",
+          "TOKEN类型:模型输出token"
+        ],
+        "quantity_k_token": 8.936
+      },
+      {
+        "amount_cny": 0.09,
+        "bill_start": "2026-12-29 16:00:00",
+        "contract_price": "0.00002",
+        "contract_unit": "千Token/小时",
+        "mode": "normal",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费",
+          "TIER:standard",
+          "TOKEN类型:请求token-cache命中"
+        ],
+        "quantity_k_token": 4594.688
+      },
+      {
+        "amount_cny": 0.2,
+        "bill_start": "2026-12-29 17:00:00",
+        "contract_price": "0.004",
+        "contract_unit": "千Token/小时",
+        "mode": "normal",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费",
+          "TIER:standard",
+          "TOKEN类型:模型输出token"
+        ],
+        "quantity_k_token": 49.591
+      },
+      {
+        "amount_cny": 0.11,
+        "bill_start": "2026-12-29 17:00:00",
+        "contract_price": "0.00002",
+        "contract_unit": "千Token/小时",
+        "mode": "normal",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费",
+          "TIER:standard",
+          "TOKEN类型:请求token-cache命中"
+        ],
+        "quantity_k_token": 5523.584
+      },
+      {
+        "amount_cny": 0.11,
+        "bill_start": "2026-12-29 17:00:00",
+        "contract_price": "0.001",
+        "contract_unit": "千Token/小时",
+        "mode": "normal",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费",
+          "TIER:standard",
+          "TOKEN类型:请求token-cache未命中"
+        ],
+        "quantity_k_token": 107.783
+      },
+      {
+        "amount_cny": 2.13,
+        "bill_start": "2026-12-29 18:00:00",
+        "contract_price": "0.00033",
+        "contract_unit": "千Token/小时",
+        "mode": "offpeak",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费-闲时",
+          "TIER:standard",
+          "TOKEN类型:请求token-cache未命中"
+        ],
+        "quantity_k_token": 6454.403
+      },
+      {
+        "amount_cny": 0.01,
+        "bill_start": "2026-12-29 18:00:00",
+        "contract_price": "0.00132",
+        "contract_unit": "千Token/小时",
+        "mode": "offpeak",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费-闲时",
+          "TIER:standard",
+          "TOKEN类型:模型输出token"
+        ],
+        "quantity_k_token": 5.205
+      },
+      {
+        "amount_cny": 33.56,
+        "bill_start": "2026-12-29 18:00:00",
+        "contract_price": "0.0000066",
+        "contract_unit": "千Token/小时",
+        "mode": "offpeak",
+        "price_factor": [
+          "阶梯计费档位:非阶梯计费-闲时",
+          "TIER:standard",
+          "TOKEN类型:请求token-cache命中"
+        ],
+        "quantity_k_token": 5084904.832
+      }
+    ],
+    "month": "202612",
+    "row_count": 18,
+    "since": "2026-12-29 12:03:15",
+    "total_amount_cny": 39.510000000000005,
+    "total_quantity_k_token": 5131822.196
   },
-  "elapsed_s": 186.682,
+  "cache_hit_ratio_pct": 99.9196,
+  "cost_cny_est_total": 108.12809679360001,
+  "counters": {
+    "hit": 9992736384,
+    "http_429": 9,
+    "miss": 8043024,
+    "out": 10224,
+    "reasoning": 10219,
+    "requests_fail": 0,
+    "requests_ok": 10224,
+    "total": 10000789632
+  },
+  "elapsed_s": 6468.146,
   "files": {
     "filler_file": "/home/eton/00-srcs/ml_collections4yolo/tools/261228-token_burner_ksyun-starflow/burn_filler.txt",
     "jsonl_log": "/home/eton/00-srcs/ml_collections4yolo/tools/261228-token_burner_ksyun-starflow/burn_requests.jsonl",
@@ -67,8 +333,8 @@
     "state_file": "/home/eton/00-srcs/ml_collections4yolo/tools/261228-token_burner_ksyun-starflow/burn_state.json",
     "summary_file": "/home/eton/00-srcs/ml_collections4yolo/tools/261228-token_burner_ksyun-starflow/burn_summary.json"
   },
-  "final": false,
-  "generated_at": "2026-12-29T12:06:21+08:00",
+  "final": true,
+  "generated_at": "2026-12-29T19:51:12+08:00",
   "key_id": "API-KEY-1335255978950905856",
   "manifest": {
     "locked_at": "2026-12-29T11:28:40+08:00",
@@ -92,12 +358,12 @@
       }
     },
     "offpeak": {
-      "cost_cny_est": 0.6315420592,
+      "cost_cny_est": 108.12809679360001,
       "tokens": {
-        "hit": 11736448,
-        "miss": 979723,
-        "out": 13,
-        "requests": 13
+        "hit": 9992736384,
+        "miss": 8043024,
+        "out": 10224,
+        "requests": 10224
       }
     }
   },
@@ -150,7 +416,7 @@
         "passed": true
       },
       {
-        "detail": "CLI override 12:00:00-14:00:00",
+        "detail": "CLI override 18:00:00-23:59:59",
         "name": "window_configured",
         "passed": true
       }
@@ -180,52 +446,52 @@
     "window": {
       "inside_window": true,
       "next_window_start": null,
-      "now_local": "2026-12-29T12:06:21+08:00",
+      "now_local": "2026-12-29T19:51:12+08:00",
       "seconds_until_next": null,
       "timezone": "Asia/Shanghai",
-      "window_end": "14:00:00",
-      "window_source": "CLI override 12:00:00-14:00:00",
-      "window_start": "12:00:00"
+      "window_end": "23:59:59",
+      "window_source": "CLI override 18:00:00-23:59:59",
+      "window_start": "18:00:00"
     }
   },
   "prices": {
     "bill_scan": {
-      "max_bill_start": "2026-12-29 10:00:00",
+      "max_bill_start": "2026-12-29 16:00:00",
       "months": [
         "202612",
         "202611"
       ],
-      "row_count": 905
+      "row_count": 923
     },
     "currency": "CNY per 1M tokens",
-    "fetched_at": "2026-12-29T12:03:14+08:00",
+    "fetched_at": "2026-12-29T18:03:24+08:00",
     "model": "deepseek-v4.1-flash-1017",
     "normal": {
       "hit": {
         "per_million": 0.02,
-        "source": "bill normal @ 2026-12-29 10:00:00 contract=2e-05 千Token/小时"
+        "source": "bill normal @ 2026-12-29 16:00:00 contract=2e-05 千Token/小时"
       },
       "miss": {
         "per_million": 1.0,
-        "source": "bill normal @ 2026-12-29 10:00:00 contract=0.001 千Token/小时"
+        "source": "bill normal @ 2026-12-29 16:00:00 contract=0.001 千Token/小时"
       },
       "out": {
         "per_million": 4.0,
-        "source": "bill normal @ 2026-12-29 10:00:00 contract=0.004 千Token/小时"
+        "source": "bill normal @ 2026-12-29 16:00:00 contract=0.004 千Token/小时"
       }
     },
     "offpeak": {
       "hit": {
         "per_million": 0.0104,
-        "source": "bill offpeak @ 2026-12-28 18:00:00 contract=1.04e-05 千Token/小时"
+        "source": "bill offpeak @ 2026-12-29 13:00:00 contract=1.04e-05 千Token/小时"
       },
       "miss": {
         "per_million": 0.5199999999999999,
-        "source": "bill offpeak @ 2026-12-28 18:00:00 contract=0.00052 千Token/小时"
+        "source": "bill offpeak @ 2026-12-29 13:00:00 contract=0.00052 千Token/小时"
       },
       "out": {
         "per_million": 2.0799999999999996,
-        "source": "bill offpeak @ 2026-12-28 18:00:00 contract=0.00208 千Token/小时"
+        "source": "bill offpeak @ 2026-12-29 13:00:00 contract=0.00208 千Token/小时"
       }
     },
     "published": {
@@ -287,9 +553,9 @@
     ]
   },
   "started_at": "2026-12-29T12:03:15+08:00",
-  "stop_reason": "incomplete",
-  "target_reached": false,
+  "stop_reason": "target reached",
+  "target_reached": true,
   "target_tokens": 10000000000,
-  "throughput_tokens_per_min": 4087009.8608035278,
-  "wall_elapsed_s": 186.682
+  "throughput_tokens_per_min": 92769611.42750978,
+  "wall_elapsed_s": 6468.146
 }
