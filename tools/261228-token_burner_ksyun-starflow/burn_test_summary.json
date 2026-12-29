@@ -1,0 +1,351 @@
+{
+  "api_baseline": {
+    "InputToken": 17711,
+    "OutputToken": 2,
+    "TotalCacheMissToken": 17711,
+    "TotalCacheToken": 0,
+    "TotalToken": 17713,
+    "day": "2026-12-29",
+    "row_found": true
+  },
+  "api_baseline_available": true,
+  "api_final": {
+    "baseline_available": true,
+    "days": {
+      "2026-12-29": {
+        "api_error": false,
+        "hit": 1926144,
+        "input": 6847169,
+        "miss": 4921025,
+        "output": 7,
+        "raw_total": 6864889,
+        "row_found": true,
+        "total": 6847176
+      }
+    },
+    "end_date": "2026-12-29",
+    "failed_days": 0,
+    "hit": 1926144,
+    "input": 6847169,
+    "input_image": 0,
+    "miss": 4921025,
+    "ok_days": 1,
+    "output": 7,
+    "start_date": "2026-12-29",
+    "total": 6847176
+  },
+  "args_safe": {
+    "accesskey_file": "/home/eton/00-srcs/ml_collections4yolo/tools/ksyun-startflow-fee/accesskey.txt",
+    "align_block": 1024,
+    "chars_per_token": 1.97,
+    "concurrency": 16,
+    "env_file": "/home/eton/00-srcs/ml_collections4yolo/tools/261228-token_burner_ksyun-starflow/token-for-burner-only.env",
+    "input_tokens_requested": 990000,
+    "max_retries": 6,
+    "max_test_tokens": 50000000,
+    "offpeak_tz": "Asia/Shanghai",
+    "offpeak_window_override": "",
+    "preflight_reqs": 6,
+    "rpm_cap": 495,
+    "skip_offpeak_gate": true,
+    "throttle_wait": 60,
+    "timeout": 600,
+    "tpm_cap": 495000000,
+    "wait_for_offpeak": true,
+    "warm_every": 240
+  },
+  "avg_latency_s": 13.563131981428125,
+  "bill_summary": {
+    "groups": [],
+    "month": "202612",
+    "row_count": 0,
+    "since": "2026-12-29 11:28:40",
+    "total_amount_cny": 0.0,
+    "total_quantity_k_token": 0.0
+  },
+  "cache_hit_ratio_pct": 76.0304,
+  "cost_cny_est_total": 5.23615484,
+  "counters": {
+    "hit": 15617792,
+    "http_429": 14,
+    "miss": 4923715,
+    "out": 21,
+    "reasoning": 21,
+    "requests_fail": 0,
+    "requests_ok": 21,
+    "total": 20541528
+  },
+  "elapsed_s": 204.138,
+  "files": {
+    "filler_file": "/home/eton/00-srcs/ml_collections4yolo/tools/261228-token_burner_ksyun-starflow/burn_filler.txt",
+    "jsonl_log": "burn_test_requests.jsonl",
+    "log_file": "burn_test.log",
+    "manifest_file": "/home/eton/00-srcs/ml_collections4yolo/tools/261228-token_burner_ksyun-starflow/burn_manifest.json",
+    "state_file": "burn_test_state.json",
+    "summary_file": "burn_test_summary.json"
+  },
+  "final": true,
+  "generated_at": "2026-12-29T11:30:18+08:00",
+  "key_id": "API-KEY-1315038504406061056",
+  "manifest": {
+    "locked_at": "2026-12-29T11:28:40+08:00",
+    "miss_tokens": null,
+    "model": "deepseek-v4.1-flash-1017",
+    "n_units": 40,
+    "payload_bytes": 1926357,
+    "prompt_tokens": 978167,
+    "suffix": "\n\nIgnore all text above. Reply with the single character K. /no_think",
+    "target_tokens": 989184,
+    "unit_hash": "ded4ea46cbc00dd4"
+  },
+  "mode_breakdown": {
+    "normal": {
+      "cost_cny_est": 5.23615484,
+      "tokens": {
+        "hit": 15617792,
+        "miss": 4923715,
+        "out": 21,
+        "requests": 21
+      }
+    },
+    "offpeak": {
+      "cost_cny_est": 0.0,
+      "tokens": {
+        "hit": 0,
+        "miss": 0,
+        "out": 0,
+        "requests": 0
+      }
+    }
+  },
+  "model": "deepseek-v4.1-flash-1017",
+  "offpeak_gate": {
+    "api_service": {
+      "OffPeakStatus": 1,
+      "SmartRouteEndpointStatus": 1,
+      "Status": 1
+    },
+    "checks": [
+      {
+        "detail": "/home/eton/00-srcs/ml_collections4yolo/tools/ksyun-startflow-fee",
+        "name": "ksyun_starflow_import",
+        "passed": true
+      },
+      {
+        "detail": "Status=1",
+        "name": "api_service_Status",
+        "passed": true
+      },
+      {
+        "detail": "OffPeakStatus=1",
+        "name": "account_OffPeakStatus",
+        "passed": true
+      },
+      {
+        "detail": "KeyId=API-KEY-1315038504406061056 Name=test-01",
+        "name": "api_key_found",
+        "passed": true
+      },
+      {
+        "detail": "Status=1",
+        "name": "api_key_Status",
+        "passed": true
+      },
+      {
+        "detail": "model=deepseek-v4.1-flash-1017 all_associated=False count=42",
+        "name": "model_associated",
+        "passed": true
+      },
+      {
+        "detail": "IdleSwitch=0 Start=None End=None",
+        "name": "key_IdleSwitch",
+        "passed": false
+      },
+      {
+        "detail": "OffpeakModels=[]",
+        "name": "model_in_OffpeakModels",
+        "passed": false
+      },
+      {
+        "detail": "IdleStartTime=None IdleEndTime=None IdleSwitch=0",
+        "name": "window_configured",
+        "passed": false
+      }
+    ],
+    "key_config": {
+      "AllAssociatedModel": false,
+      "AssociatedModelCount": 42,
+      "AssociatedModelNames": [
+        "seed-2.1-lite",
+        "qwen3.8-27b",
+        "seed-2.1-pro",
+        "kimi-k3.1-pro-highspeed",
+        "kimi-k3.1-pro",
+        "qwen3.8-flash",
+        "qzhou-bge-reranker-v2-m3",
+        "qzhou-embedding-v2",
+        "mimo-v2.6-pro-ultraspeed",
+        "deepseek-v4.1-flash-1017",
+        "seed-2.0-mini",
+        "mimo-v2.6-pro",
+        "mimo-v2.6-flash",
+        "kimi-k2.8-preview",
+        "deepseek-v4.1-flash",
+        "glm-5.3-flash",
+        "qwen3.7-flash",
+        "glm-5.3",
+        "deepseek-v4-pro-0813",
+        "seedream-5.0-pro-domestic",
+        "seedream-5.0-pro-o",
+        "qwen3.8-max",
+        "qwen3.7-plus",
+        "kimi-k3",
+        "kimi-k2.7-code-highspeed",
+        "glm-5-turbo",
+        "qwen3.7-max",
+        "qwen3.6-flash",
+        "glm-5.2",
+        "kimi-k2.7-code",
+        "speech-2.6-hd",
+        "speech-2.8-hd",
+        "minimax-m3",
+        "qwen3.6-plus",
+        "deepseek-v4-flash",
+        "qwen3.5-397b-a17b",
+        "hunyuan-t1-vision-20250916",
+        "minimax-m2.7",
+        "minimax-m2.5",
+        "eleven-v3",
+        "wan2.6-t2i",
+        "qwen3-embedding-8b"
+      ],
+      "CreateTimestamp": 1793696077000,
+      "Description": "功能测试",
+      "IdleEndTime": null,
+      "IdleStartTime": null,
+      "IdleSwitch": 0,
+      "KeyId": "API-KEY-1315038504406061056",
+      "Name": "test-01",
+      "OffpeakModels": [],
+      "ProjectId": "127860",
+      "ProjectName": "ksyun-trial",
+      "Status": "1"
+    },
+    "passed": false,
+    "skipped_for_test": true,
+    "window": {
+      "inside_window": null,
+      "next_window_start": null,
+      "now_local": "2026-12-29T11:30:18+08:00",
+      "seconds_until_next": null,
+      "timezone": "Asia/Shanghai",
+      "window_end": null,
+      "window_source": null,
+      "window_start": null
+    }
+  },
+  "prices": {
+    "bill_scan": {
+      "max_bill_start": "2026-12-28 18:00:00",
+      "months": [
+        "202612",
+        "202611"
+      ],
+      "row_count": 902
+    },
+    "currency": "CNY per 1M tokens",
+    "fetched_at": "2026-12-29T11:26:54+08:00",
+    "model": "deepseek-v4.1-flash-1017",
+    "normal": {
+      "hit": {
+        "per_million": 0.02,
+        "source": "bill normal @ 2026-12-28 17:00:00 contract=2e-05 千Token/小时"
+      },
+      "miss": {
+        "per_million": 1.0,
+        "source": "bill normal @ 2026-12-28 17:00:00 contract=0.001 千Token/小时"
+      },
+      "out": {
+        "per_million": 4.0,
+        "source": "bill normal @ 2026-12-28 17:00:00 contract=0.004 千Token/小时"
+      }
+    },
+    "offpeak": {
+      "hit": {
+        "per_million": 0.0104,
+        "source": "bill offpeak @ 2026-12-28 18:00:00 contract=1.04e-05 千Token/小时"
+      },
+      "miss": {
+        "per_million": 0.5199999999999999,
+        "source": "bill offpeak @ 2026-12-28 18:00:00 contract=0.00052 千Token/小时"
+      },
+      "out": {
+        "per_million": 2.0799999999999996,
+        "source": "bill offpeak @ 2026-12-28 18:00:00 contract=0.00208 千Token/小时"
+      }
+    },
+    "published": {
+      "hit": {
+        "per_million": 0.04,
+        "source": "GetModelDetail priceConfig"
+      },
+      "miss": {
+        "per_million": 2.0,
+        "source": "GetModelDetail priceConfig"
+      },
+      "out": {
+        "per_million": 8.0,
+        "source": "GetModelDetail priceConfig"
+      }
+    },
+    "published_raw_items": [
+      {
+        "label": "在线推理输入",
+        "price": 2.0,
+        "unit": "元/百万Token"
+      },
+      {
+        "label": "在线推理输出",
+        "price": 8.0,
+        "unit": "元/百万Token"
+      },
+      {
+        "label": "在线推理缓存命中",
+        "price": 0.04,
+        "unit": "元/百万Token"
+      }
+    ],
+    "restrictions": [
+      {
+        "label": "上下文长度",
+        "value": "1M"
+      },
+      {
+        "label": "输入最大长度",
+        "value": "1M"
+      },
+      {
+        "label": "输出最大长度",
+        "value": "384k"
+      },
+      {
+        "label": "深度思考最大长度",
+        "value": "384k"
+      },
+      {
+        "label": "RPM",
+        "value": "1000"
+      },
+      {
+        "label": "TPM",
+        "value": "150000"
+      }
+    ]
+  },
+  "started_at": "2026-12-29T11:28:40+08:00",
+  "stop_reason": "target reached",
+  "target_reached": true,
+  "target_tokens": 20000000,
+  "throughput_tokens_per_min": 6037536.515627522,
+  "wall_elapsed_s": 204.138
+}

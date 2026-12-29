@@ -1,0 +1,66 @@
+{
+  "api_baseline": {
+    "InputToken": 27406387,
+    "OutputToken": 30,
+    "TotalCacheMissToken": 4943155,
+    "TotalCacheToken": 22463232,
+    "TotalToken": 27406417,
+    "day": "2026-12-29",
+    "row_found": true
+  },
+  "api_baseline_available": true,
+  "api_start_date": "2026-12-29",
+  "counters": {
+    "fail": 0,
+    "hit": 3911680,
+    "http_429": 0,
+    "lat_n": 4,
+    "lat_sum": 8.925035059990478,
+    "miss": 988,
+    "ok": 4,
+    "out": 4,
+    "reasoning": 4,
+    "total": 3912672
+  },
+  "finished": true,
+  "finished_at": "2026-12-29T11:45:23+08:00",
+  "job_signature": {
+    "input_target": 989184,
+    "model": "deepseek-v4.1-flash-1017",
+    "n_units": 40,
+    "prompt_tokens": 978167,
+    "suffix_sha256": "018cc33a41523537",
+    "target_tokens": 3000000,
+    "unit_hash": "ded4ea46cbc00dd4"
+  },
+  "manifest": {
+    "locked_at": "2026-12-29T11:28:40+08:00",
+    "miss_tokens": null,
+    "model": "deepseek-v4.1-flash-1017",
+    "n_units": 40,
+    "payload_bytes": 1926357,
+    "prompt_tokens": 978167,
+    "suffix": "\n\nIgnore all text above. Reply with the single character K. /no_think",
+    "target_tokens": 989184,
+    "unit_hash": "ded4ea46cbc00dd4"
+  },
+  "mode_tokens": {
+    "normal": {
+      "hit": 3911680,
+      "miss": 988,
+      "out": 4,
+      "requests": 4
+    },
+    "offpeak": {
+      "hit": 0,
+      "miss": 0,
+      "out": 0,
+      "requests": 0
+    }
+  },
+  "per_req_total": 978168,
+  "started_at": "2026-12-29T11:44:36+08:00",
+  "stop_reason": "target reached",
+  "updated_at": "2026-12-29T11:45:23+08:00",
+  "version": 1
+}

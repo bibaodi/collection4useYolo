@@ -1,0 +1,11 @@
+{
+  "locked_at": "2026-12-29T11:28:40+08:00",
+  "miss_tokens": null,
+  "model": "deepseek-v4.1-flash-1017",
+  "n_units": 40,
+  "payload_bytes": 1926357,
+  "prompt_tokens": 978167,
+  "suffix": "\n\nIgnore all text above. Reply with the single character K. /no_think",
+  "target_tokens": 989184,
+  "unit_hash": "ded4ea46cbc00dd4"
+}
